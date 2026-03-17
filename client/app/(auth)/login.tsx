@@ -109,9 +109,11 @@ export default function LoginScreen() {
             <VStack space="xs">
               <HStack className="justify-between items-center ml-1">
                 <Text className="text-typography-300 text-sm font-semibold">Password</Text>
-                <TouchableOpacity>
-                  <Text className="text-red-500 text-sm font-bold">Forgot?</Text>
-                </TouchableOpacity>
+                <Link href="/(auth)/forgot" asChild>
+                  <TouchableOpacity>
+                    <Text className="text-red-500 text-sm font-bold">Forgot?</Text>
+                  </TouchableOpacity>
+                </Link>
               </HStack>
               <Input className="bg-[#1C1C22] border-[#2D2D35] focus:border-red-500 h-14 rounded-xl">
                 <InputSlot className="pl-4">
