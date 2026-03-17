@@ -7,16 +7,17 @@ import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Input, InputField, InputSlot } from '@/components/ui/input';
-import { ArrowLeft, ArrowRight, Mail, Info } from 'lucide-react-native';
+import { ArrowLeft, Lock, Eye, EyeOff } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { API_ENDPOINTS } from '@/constants/Config';
-import { Alert } from 'react-native';
+import { useShowToast } from '@/hooks/useShowToast';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const showToast = useShowToast();
 
   const handleBack = () => {
     router.back();
@@ -24,7 +25,7 @@ export default function ForgotPasswordScreen() {
 
   const handleSendCode = async () => {
     if (!email) {
-      Alert.alert("Error", "Please enter your email address");
+      showToast({ title: "Error", description: "Please enter your email", action: 'error' });
       return;
     }
 
@@ -42,8 +43,10 @@ export default function ForgotPasswordScreen() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Failed to send reset code");
+        throw new Error(data.error || "Failed to send code");
       }
+
+      showToast({ title: "Code Sent", description: "Check your email for the reset code", action: 'success' });
 
       // Success - Navigate to OTP page
       router.push({
@@ -51,8 +54,9 @@ export default function ForgotPasswordScreen() {
         params: { email, purpose: 'reset' }
       });
 
-    } catch (error: any) {
-      Alert.alert("Error", error.message);
+    } catch (error) {
+      const err = error as Error;
+      showToast({ title: "Error", description: err.message, action: 'error' });
     } finally {
       setLoading(false);
     }

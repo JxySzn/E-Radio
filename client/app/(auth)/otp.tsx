@@ -10,13 +10,14 @@ import { ArrowLeft, ArrowRight, Mailbox } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { API_ENDPOINTS } from '@/constants/Config';
-import { Alert } from 'react-native';
+import { useShowToast } from '@/hooks/useShowToast';
 
 export default function OTPVerificationScreen() {
   const router = useRouter();
   const { email, purpose } = useLocalSearchParams<{ email: string, purpose: string }>();
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
+  const showToast = useShowToast();
 
   const handleBack = () => {
     router.back();
@@ -25,7 +26,7 @@ export default function OTPVerificationScreen() {
   const handleVerify = async () => {
     const code = otp.join('');
     if (code.length < 6) {
-      Alert.alert("Error", "Please enter the complete 6-digit code");
+      showToast({ title: "Error", description: "Please enter the complete 6-digit code", action: 'error' });
       return;
     }
 
@@ -46,24 +47,20 @@ export default function OTPVerificationScreen() {
         throw new Error(data.error || "Verification failed");
       }
 
-      Alert.alert("Success", "Email verified successfully!", [
-        { 
-          text: "Continue", 
-          onPress: () => {
-            if (purpose === 'reset') {
-              router.push({
-                pathname: '/(auth)/reset',
-                params: { email, code }
-              });
-            } else {
-              router.replace('/(auth)/login');
-            }
-          } 
-        }
-      ]);
+      showToast({ title: "Verified", description: "Email verified successfully!", action: 'success' });
 
-    } catch (error: any) {
-      Alert.alert("Verification Failed", error.message);
+      if (purpose === 'reset') {
+        router.push({
+          pathname: '/(auth)/reset',
+          params: { email, code }
+        });
+      } else {
+        router.replace('/(auth)/login');
+      }
+
+    } catch (error) {
+      const err = error as Error;
+      showToast({ title: "Verification Failed", description: err.message, action: 'error' });
     } finally {
       setLoading(false);
     }

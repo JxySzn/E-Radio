@@ -22,7 +22,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, useRouter } from 'expo-router';
 import { API_ENDPOINTS } from '@/constants/Config';
-import { Alert } from 'react-native';
+import { useShowToast } from '@/hooks/useShowToast';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -31,6 +31,7 @@ export default function LoginScreen() {
   const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const showToast = useShowToast();
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -38,7 +39,7 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      Alert.alert("Error", "Please fill in all fields");
+      showToast({ title: "Error", description: "Please fill in all fields", action: 'error' });
       return;
     }
 
@@ -59,12 +60,15 @@ export default function LoginScreen() {
         throw new Error(data.error || "Invalid credentials");
       }
 
-      // Success - Navigate to main app
+      // Success - Toast and move to app
+      showToast({ title: "Welcome back!", action: 'success' });
+      
       // In a real app, we would save the token to secure storage here
       router.replace('/(screens)/now-playing');
 
-    } catch (error: any) {
-      Alert.alert("Login Failed", error.message);
+    } catch (error) {
+      const err = error as Error;
+      showToast({ title: "Login Failed", description: err.message, action: 'error' });
     } finally {
       setLoading(false);
     }

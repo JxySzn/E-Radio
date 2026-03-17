@@ -25,7 +25,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 import { Link, useRouter } from 'expo-router';
 import { API_ENDPOINTS } from '@/constants/Config';
-import { Alert } from 'react-native';
+import { useShowToast } from '@/hooks/useShowToast';
 
 export default function SignupScreen() {
   const [name, setName] = useState('');
@@ -35,6 +35,7 @@ export default function SignupScreen() {
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const showToast = useShowToast();
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -42,12 +43,12 @@ export default function SignupScreen() {
 
   const handleSignup = async () => {
     if (!name || !email || !password) {
-      Alert.alert("Error", "Please fill in all fields");
+      showToast({ title: "Error", description: "Please fill in all fields", action: 'error' });
       return;
     }
 
     if (!agreed) {
-      Alert.alert("Error", "Please agree to the terms and conditions");
+      showToast({ title: "Agreements", description: "Please agree to the terms and conditions", action: 'warning' });
       return;
     }
 
@@ -68,14 +69,17 @@ export default function SignupScreen() {
         throw new Error(data.error || "Something went wrong");
       }
 
-      // Success - Navigate to OTP page
+      // Success - Toast and move to OTP
+      showToast({ title: "Account Created", description: "Please verify your email", action: 'success' });
+      
       router.push({
         pathname: '/(auth)/otp',
         params: { email }
       });
 
-    } catch (error: any) {
-      Alert.alert("Signup Failed", error.message);
+    } catch (error) {
+      const err = error as Error;
+      showToast({ title: "Signup Failed", description: err.message, action: 'error' });
     } finally {
       setLoading(false);
     }

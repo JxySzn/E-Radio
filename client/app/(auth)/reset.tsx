@@ -12,7 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/ui/icon';
 import { API_ENDPOINTS } from '@/constants/Config';
-import { Alert } from 'react-native';
+import { useShowToast } from '@/hooks/useShowToast';
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
@@ -22,6 +22,7 @@ export default function ResetPasswordScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const showToast = useShowToast();
 
   const handleBack = () => {
     router.back();
@@ -29,12 +30,12 @@ export default function ResetPasswordScreen() {
 
   const handleReset = async () => {
     if (password !== confirmPassword) {
-      Alert.alert("Error", "Passwords do not match");
+      showToast({ title: "Error", description: "Passwords do not match", action: 'error' });
       return;
     }
 
     if (password.length < 8) {
-      Alert.alert("Error", "Password must be at least 8 characters");
+      showToast({ title: "Error", description: "Password must be at least 8 characters", action: 'error' });
       return;
     }
 
@@ -55,12 +56,12 @@ export default function ResetPasswordScreen() {
         throw new Error(data.error || "Failed to reset password");
       }
 
-      Alert.alert("Success", "Password reset successfully!", [
-        { text: "Log In", onPress: () => router.replace('/(auth)/login') }
-      ]);
+      showToast({ title: "Success", description: "Password reset successfully!", action: 'success' });
+      router.replace('/(auth)/login');
 
-    } catch (error: any) {
-      Alert.alert("Error", error.message);
+    } catch (error) {
+      const err = error as Error;
+      showToast({ title: "Error", description: err.message, action: 'error' });
     } finally {
       setLoading(false);
     }
