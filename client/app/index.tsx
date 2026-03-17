@@ -7,7 +7,7 @@ export default function Index() {
   if (isLoading) return null;
 
   if (isAuthenticated) {
-    return <Redirect href="/(screens)/now-playing" />;
+    return <Redirect href="/(tabs)" />;
   }
 
   return <Redirect href="/(auth)/onboarding_1" />;

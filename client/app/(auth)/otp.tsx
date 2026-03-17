@@ -61,7 +61,7 @@ export default function OTPVerificationScreen() {
         // Automatically log in for normal signup verification
         await setToken(data.token);
         setUser(data.user);
-        router.replace('/(screens)/now-playing');
+        router.replace('/(tabs)');
       }
 
     } catch (error) {

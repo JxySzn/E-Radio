@@ -2,25 +2,23 @@ import React from 'react';
 import { ScrollView, TouchableOpacity, Image, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '@/store/authStore';
+import { useUIStore } from '@/store/uiStore';
 import { Box } from '@/components/ui/box';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
 import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';
-import { Button, ButtonIcon } from '@/components/ui/button';
 import { 
   Heart, 
   SkipBack, 
   SkipForward, 
   Pause, 
   Volume2, 
-  MoreVertical,
   Radio,
-  Music,
-  User
+  User,
+  Menu
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Slider } from '@/components/ui/slider';
 
 const RecentTrack = ({ title, artist, duration }: { title: string, artist: string, duration: string }) => (
   <Box className="bg-[#1C1C22] p-4 rounded-2xl border border-[#2D2D35] mb-2">
@@ -35,13 +33,8 @@ const RecentTrack = ({ title, artist, duration }: { title: string, artist: strin
 );
 
 export default function NowPlayingScreen() {
-  const { user, logout } = useAuthStore();
-  const router = useRouter();
-
-  const handleLogout = async () => {
-    await logout();
-    router.replace('/(auth)/login');
-  };
+  const { user } = useAuthStore();
+  const { openSidebar } = useUIStore();
 
   return (
     <Box className="flex-1 bg-[#0B0B0F]">
@@ -54,17 +47,19 @@ export default function NowPlayingScreen() {
       </Box>
 
       {/* Custom Header */}
-      <HStack className="px-6 pt-12 pb-4 justify-between items-center">
-        <Pressable onPress={handleLogout}>
-          <Text className="text-typography-400 font-medium">Logout</Text>
-        </Pressable>
-        <Heading className="text-white text-lg font-bold">Radio</Heading>
-        <Box className="flex-row items-center bg-[#1C1C22] px-3 py-1.5 rounded-full border border-[#2D2D35]">
-           <Text className="text-white font-bold text-sm mr-2">{user?.name ? user.name.split(' ')[0] : 'Guest'}</Text>
-           <Box className="w-7 h-7 rounded-full bg-red-500 items-center justify-center">
-              <User size={14} color="white" />
-           </Box>
-        </Box>
+      <HStack className="px-6 pt-12 pb-4 justify-between items-center bg-[#0B0B0F]/50">
+        <TouchableOpacity onPress={openSidebar} className="w-10 h-10 items-center justify-center">
+          <Menu size={24} color="white" />
+        </TouchableOpacity>
+        <Heading className="text-white text-lg font-bold">Now Playing</Heading>
+        <TouchableOpacity onPress={openSidebar}>
+            <Box className="flex-row items-center bg-[#1C1C22] px-3 py-1.5 rounded-full border border-[#2D2D35]">
+            <Text className="text-white font-bold text-sm mr-2">{user?.name ? user.name.split(' ')[0] : 'Guest'}</Text>
+            <Box className="w-7 h-7 rounded-full bg-red-500 items-center justify-center">
+                <User size={14} color="white" />
+            </Box>
+            </Box>
+        </TouchableOpacity>
       </HStack>
 
       <ScrollView 
@@ -89,7 +84,6 @@ export default function NowPlayingScreen() {
             {/* Center Hub */}
             <Box className="absolute w-28 h-28 bg-[#EF4444] rounded-full items-center justify-center shadow-2xl shadow-red-500/50">
                <Radio size={48} color="white" strokeWidth={2} />
-               {/* Pulsing visual circles */}
                <Box className="absolute w-full h-full rounded-full border border-white/20 scale-125" />
             </Box>
           </Box>

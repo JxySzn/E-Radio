@@ -12,9 +12,11 @@ import { useEffect, useState } from 'react';
 import { useColorScheme } from '@/components/useColorScheme';
 import { Slot, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Box } from '@/components/ui/box';
 import { useAuthStore } from '@/store/authStore';
 import { Fab, FabIcon } from '@/components/ui/fab';
 import { MoonIcon, SunIcon, SlashIcon } from '@/components/ui/icon';
+import Sidebar from '@/components/Sidebar';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -71,7 +73,10 @@ function RootLayoutNav() {
   return (
     <GluestackUIProvider mode={mode}>
       <ThemeProvider value={effectiveColorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <Slot />
+        <Box className="flex-1">
+          <Sidebar />
+          <Slot />
+        </Box>
         {pathname === '/' && (
           <Fab
             onPress={handleToggleTheme}

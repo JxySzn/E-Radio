@@ -69,7 +69,7 @@ export default function LoginScreen() {
       
       showToast({ title: "Welcome back!", action: 'success' });
       
-      router.replace('/(screens)/now-playing');
+      router.replace('/(tabs)');
 
     } catch (error) {
       const err = error as Error;
@@ -151,7 +151,7 @@ export default function LoginScreen() {
                   onChangeText={setEmail}
                   keyboardType="email-address"
                   autoCapitalize="none"
-                  className="text-white placeholder:text-typography-600"
+                  className="placeholder:text-typography-600"
                 />
               </Input>
             </VStack>
@@ -176,7 +176,7 @@ export default function LoginScreen() {
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
-                  className="text-white placeholder:text-typography-600"
+                  className="placeholder:text-typography-600"
                 />
                 <InputSlot className="pr-4" onPress={togglePasswordVisibility}>
                   <Icon as={showPassword ? EyeOff : Eye} className="text-typography-500" />

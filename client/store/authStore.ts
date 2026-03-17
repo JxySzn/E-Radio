@@ -54,6 +54,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true });
     try {
       const token = await SecureStore.getItemAsync(TOKEN_KEY);
+      console.log('[AuthStore] Initializing, found token:', token ? 'YES' : 'NO');
+      
       if (token) {
         set({ token, isAuthenticated: true });
         
@@ -67,17 +69,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           
           if (response.ok) {
             const data = await response.json();
+            console.log('[AuthStore] Profile fetched:', data.user.email);
             set({ user: data.user });
           } else {
+            console.log('[AuthStore] Invalid token, logging out');
             // Token might be expired
             await get().logout();
           }
         } catch (fetchError) {
-          console.error('Error fetching profile during initialization', fetchError);
+          console.error('[AuthStore] API error during initialization:', fetchError);
         }
+      } else {
+        console.log('[AuthStore] No token found in SecureStore');
       }
     } catch (error) {
-      console.error('Error initializing auth store', error);
+      console.error('[AuthStore] Error initializing secure storage:', error);
     } finally {
       set({ isLoading: false });
     }
