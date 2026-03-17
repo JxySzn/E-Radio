@@ -4,7 +4,7 @@ import { connectDB } from "./config/db.ts";
 
 // Define a custom context type for Hono
 type AppContext = {
-  Variables: {}; 
+  Variables: Record<string, never>; 
 };
 
 // Initialize Database
@@ -30,4 +30,5 @@ app.get("/hello", (c: Context) => {
 });
 
 // Start Deno server
-Deno.serve({ port: 8000 }, app.fetch);
+const port = parseInt(Deno.env.get("PORT") || "8000");
+Deno.serve({ port }, app.fetch);
