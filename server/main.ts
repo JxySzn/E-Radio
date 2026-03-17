@@ -1,5 +1,6 @@
 import { Context, Hono } from "hono";
 import { logger } from "hono/logger";
+import { cors } from "hono/cors";
 import { connectDB } from "./config/db.ts";
 import { signup, login, verifyOTP, forgotPassword, resetPassword, getMe } from "./controllers/authController.ts";
 import { authMiddleware } from "./middleware/authMiddleware.ts";
@@ -18,6 +19,7 @@ const app = new Hono<AppContext>();
 
 // Middleware
 app.use("*", logger());
+app.use("*", cors());
 
 // Routes
 app.get("/", (c: Context) => {
@@ -43,4 +45,4 @@ app.get("/api/auth/me", authMiddleware, getMe);
 
 // Start Deno server
 const port = parseInt(Deno.env.get("PORT") || "8000");
-Deno.serve({ port }, app.fetch);
+Deno.serve({ port, hostname: "0.0.0.0" }, app.fetch);

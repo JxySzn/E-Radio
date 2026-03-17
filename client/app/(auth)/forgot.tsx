@@ -7,11 +7,12 @@ import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Input, InputField, InputSlot } from '@/components/ui/input';
-import { ArrowLeft, Lock, Eye, EyeOff } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, Mail, Lock, Eye, EyeOff } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { API_ENDPOINTS } from '@/constants/Config';
 import { useShowToast } from '@/hooks/useShowToast';
+import { loggerFetch } from '@/utils/api';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function ForgotPasswordScreen() {
     setLoading(true);
 
     try {
-      const response = await fetch(API_ENDPOINTS.FORGOT_PASSWORD, {
+      const response = await loggerFetch(API_ENDPOINTS.FORGOT_PASSWORD, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

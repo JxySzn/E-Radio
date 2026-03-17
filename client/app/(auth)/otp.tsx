@@ -11,6 +11,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { API_ENDPOINTS } from '@/constants/Config';
 import { useShowToast } from '@/hooks/useShowToast';
+import { loggerFetch } from '@/utils/api';
+import { useAuthStore } from '@/store/authStore';
 
 export default function OTPVerificationScreen() {
   const router = useRouter();
@@ -18,6 +20,7 @@ export default function OTPVerificationScreen() {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const showToast = useShowToast();
+  const { setToken, setUser } = useAuthStore();
 
   const handleBack = () => {
     router.back();
@@ -33,7 +36,7 @@ export default function OTPVerificationScreen() {
     setLoading(true);
 
     try {
-      const response = await fetch(API_ENDPOINTS.VERIFY_OTP, {
+      const response = await loggerFetch(API_ENDPOINTS.VERIFY_OTP, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -55,7 +58,10 @@ export default function OTPVerificationScreen() {
           params: { email, code }
         });
       } else {
-        router.replace('/(auth)/login');
+        // Automatically log in for normal signup verification
+        await setToken(data.token);
+        setUser(data.user);
+        router.replace('/(screens)/now-playing');
       }
 
     } catch (error) {

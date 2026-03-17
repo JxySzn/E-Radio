@@ -23,6 +23,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Link, useRouter } from 'expo-router';
 import { API_ENDPOINTS } from '@/constants/Config';
 import { useShowToast } from '@/hooks/useShowToast';
+import { loggerFetch } from '@/utils/api';
+import { useAuthStore } from '@/store/authStore';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -32,6 +34,7 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const showToast = useShowToast();
+  const { setToken, setUser } = useAuthStore();
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -46,7 +49,7 @@ export default function LoginScreen() {
     setLoading(true);
 
     try {
-      const response = await fetch(API_ENDPOINTS.LOGIN, {
+      const response = await loggerFetch(API_ENDPOINTS.LOGIN, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -60,10 +63,12 @@ export default function LoginScreen() {
         throw new Error(data.error || "Invalid credentials");
       }
 
-      // Success - Toast and move to app
+      // Success - Save to store
+      await setToken(data.token);
+      setUser(data.user);
+      
       showToast({ title: "Welcome back!", action: 'success' });
       
-      // In a real app, we would save the token to secure storage here
       router.replace('/(screens)/now-playing');
 
     } catch (error) {

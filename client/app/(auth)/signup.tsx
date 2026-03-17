@@ -26,6 +26,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Link, useRouter } from 'expo-router';
 import { API_ENDPOINTS } from '@/constants/Config';
 import { useShowToast } from '@/hooks/useShowToast';
+import { loggerFetch } from '@/utils/api';
 
 export default function SignupScreen() {
   const [name, setName] = useState('');
@@ -55,7 +56,7 @@ export default function SignupScreen() {
     setLoading(true);
 
     try {
-      const response = await fetch(API_ENDPOINTS.SIGNUP, {
+      const response = await loggerFetch(API_ENDPOINTS.SIGNUP, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

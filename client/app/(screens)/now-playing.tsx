@@ -1,5 +1,7 @@
 import React from 'react';
-import { ScrollView, TouchableOpacity, Image } from 'react-native';
+import { ScrollView, TouchableOpacity, Image, Pressable } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useAuthStore } from '@/store/authStore';
 import { Box } from '@/components/ui/box';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
@@ -33,6 +35,14 @@ const RecentTrack = ({ title, artist, duration }: { title: string, artist: strin
 );
 
 export default function NowPlayingScreen() {
+  const { user, logout } = useAuthStore();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await logout();
+    router.replace('/(auth)/login');
+  };
+
   return (
     <Box className="flex-1 bg-[#0B0B0F]">
       {/* Background Glow */}
@@ -45,10 +55,15 @@ export default function NowPlayingScreen() {
 
       {/* Custom Header */}
       <HStack className="px-6 pt-12 pb-4 justify-between items-center">
-        <Text className="text-typography-400 font-medium">9:41</Text>
+        <Pressable onPress={handleLogout}>
+          <Text className="text-typography-400 font-medium">Logout</Text>
+        </Pressable>
         <Heading className="text-white text-lg font-bold">Radio</Heading>
-        <Box className="w-10 h-10 rounded-full bg-purple-500 items-center justify-center overflow-hidden">
-           <Text className="text-white font-bold text-sm">AJ</Text>
+        <Box className="flex-row items-center bg-[#1C1C22] px-3 py-1.5 rounded-full border border-[#2D2D35]">
+           <Text className="text-white font-bold text-sm mr-2">{user?.name ? user.name.split(' ')[0] : 'Guest'}</Text>
+           <Box className="w-7 h-7 rounded-full bg-red-500 items-center justify-center">
+              <User size={14} color="white" />
+           </Box>
         </Box>
       </HStack>
 

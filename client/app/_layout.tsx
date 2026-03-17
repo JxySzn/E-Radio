@@ -10,8 +10,9 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { useColorScheme } from '@/components/useColorScheme';
-import { Slot, usePathname } from 'expo-router';
+import { Slot, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useAuthStore } from '@/store/authStore';
 import { Fab, FabIcon } from '@/components/ui/fab';
 import { MoonIcon, SunIcon, SlashIcon } from '@/components/ui/icon';
 
@@ -28,6 +29,7 @@ export default function RootLayout() {
     ...FontAwesome.font,
   });
 
+  const { initialize, isLoading: isAuthLoading } = useAuthStore();
   const [styleLoaded, setStyleLoaded] = useState(false);
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {
@@ -35,10 +37,14 @@ export default function RootLayout() {
   }, [error]);
 
   useEffect(() => {
-    if (loaded) {
+    initialize();
+  }, []);
+
+  useEffect(() => {
+    if (loaded && !isAuthLoading) {
       SplashScreen.hideAsync();
     }
-  }, [loaded]);
+  }, [loaded, isAuthLoading]);
   return <RootLayoutNav />;
 }
 

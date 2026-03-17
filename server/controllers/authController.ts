@@ -83,7 +83,14 @@ export const verifyOTP = async (c: Context) => {
     user.otp = undefined;
     await user.save();
 
-    return c.json({ message: "Email verified successfully", isVerified: true });
+    const token = await generateToken(user._id.toString());
+
+    return c.json({ 
+      message: "Email verified successfully", 
+      isVerified: true,
+      token,
+      user: { id: user._id, name: user.name, email: user.email, isVerified: user.isVerified }
+    });
 
   } catch (err) {
     const error = err as Error;

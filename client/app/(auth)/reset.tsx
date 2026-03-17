@@ -13,6 +13,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/ui/icon';
 import { API_ENDPOINTS } from '@/constants/Config';
 import { useShowToast } from '@/hooks/useShowToast';
+import { loggerFetch } from '@/utils/api';
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export default function ResetPasswordScreen() {
     setLoading(true);
 
     try {
-      const response = await fetch(API_ENDPOINTS.RESET_PASSWORD, {
+      const response = await loggerFetch(API_ENDPOINTS.RESET_PASSWORD, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
