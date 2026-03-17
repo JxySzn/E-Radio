@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { Box } from '@/components/ui/box';
 import { VStack } from '@/components/ui/vstack';
@@ -8,18 +8,65 @@ import { Text } from '@/components/ui/text';
 import { Button, ButtonText } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, Mailbox } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import { API_ENDPOINTS } from '@/constants/Config';
+import { Alert } from 'react-native';
 
 export default function OTPVerificationScreen() {
   const router = useRouter();
+  const { email, purpose } = useLocalSearchParams<{ email: string, purpose: string }>();
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [loading, setLoading] = useState(false);
 
   const handleBack = () => {
     router.back();
   };
 
-  const handleVerify = () => {
-    router.push('/(auth)/reset');
+  const handleVerify = async () => {
+    const code = otp.join('');
+    if (code.length < 6) {
+      Alert.alert("Error", "Please enter the complete 6-digit code");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(API_ENDPOINTS.VERIFY_OTP, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, code }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Verification failed");
+      }
+
+      Alert.alert("Success", "Email verified successfully!", [
+        { 
+          text: "Continue", 
+          onPress: () => {
+            if (purpose === 'reset') {
+              router.push({
+                pathname: '/(auth)/reset',
+                params: { email, code }
+              });
+            } else {
+              router.replace('/(auth)/login');
+            }
+          } 
+        }
+      ]);
+
+    } catch (error: any) {
+      Alert.alert("Verification Failed", error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleOtpChange = (value: string, index: number) => {
@@ -70,7 +117,7 @@ export default function OTPVerificationScreen() {
             <Heading className="text-white text-3xl font-bold text-center">Check Your Email</Heading>
             <Text className="text-typography-400 text-base text-center leading-6">
               We sent a 6-digit code to{"\n"}
-              <Text className="text-white font-bold">alex@example.com</Text>
+              <Text className="text-white font-bold">{email || 'your email'}</Text>
             </Text>
           </VStack>
 
@@ -108,9 +155,12 @@ export default function OTPVerificationScreen() {
               <Button 
                 className="w-full h-16 bg-[#EF4444] rounded-2xl active:bg-red-600 shadow-xl shadow-red-500/30"
                 onPress={handleVerify}
+                isDisabled={loading}
               >
                 <HStack space="md" className="items-center justify-center">
-                  <ButtonText className="text-white text-lg font-bold">Verify Code</ButtonText>
+                  <ButtonText className="text-white text-lg font-bold">
+                    {loading ? "Verifying..." : "Verify Code"}
+                  </ButtonText>
                   <ArrowRight size={22} color="white" />
                 </HStack>
               </Button>

@@ -24,14 +24,61 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Link, useRouter } from 'expo-router';
+import { API_ENDPOINTS } from '@/constants/Config';
+import { Alert } from 'react-native';
 
 export default function SignupScreen() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
+  };
+
+  const handleSignup = async () => {
+    if (!name || !email || !password) {
+      Alert.alert("Error", "Please fill in all fields");
+      return;
+    }
+
+    if (!agreed) {
+      Alert.alert("Error", "Please agree to the terms and conditions");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(API_ENDPOINTS.SIGNUP, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Something went wrong");
+      }
+
+      // Success - Navigate to OTP page
+      router.push({
+        pathname: '/(auth)/otp',
+        params: { email }
+      });
+
+    } catch (error: any) {
+      Alert.alert("Signup Failed", error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -102,6 +149,8 @@ export default function SignupScreen() {
                 </InputSlot>
                 <InputField 
                   placeholder="Alex Johnson" 
+                  value={name}
+                  onChangeText={setName}
                   className="text-white placeholder:text-typography-600"
                 />
               </Input>
@@ -116,7 +165,10 @@ export default function SignupScreen() {
                 </InputSlot>
                 <InputField 
                   placeholder="alex@example.com" 
+                  value={email}
+                  onChangeText={setEmail}
                   keyboardType="email-address"
+                  autoCapitalize="none"
                   className="text-white placeholder:text-typography-600"
                 />
               </Input>
@@ -131,7 +183,10 @@ export default function SignupScreen() {
                 </InputSlot>
                 <InputField 
                   placeholder="••••••••••••" 
+                  value={password}
+                  onChangeText={setPassword}
                   secureTextEntry={!showPassword}
+                  autoCapitalize="none"
                   className="text-white placeholder:text-typography-600"
                 />
                 <InputSlot className="pr-4" onPress={togglePasswordVisibility}>
@@ -186,10 +241,13 @@ export default function SignupScreen() {
           {/* Create Account Button */}
           <Button 
             className="w-full h-16 bg-[#EF4444] rounded-2xl active:bg-red-600 shadow-xl shadow-red-500/30"
-            onPress={() => {}}
+            onPress={handleSignup}
+            isDisabled={loading}
           >
             <HStack space="md" className="items-center justify-center">
-              <ButtonText className="text-white text-lg font-bold">Create Account</ButtonText>
+              <ButtonText className="text-white text-lg font-bold">
+                {loading ? "Creating..." : "Create Account"}
+              </ButtonText>
               <ArrowRight size={22} color="white" />
             </HStack>
           </Button>

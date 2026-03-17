@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { ScrollView, TouchableOpacity } from 'react-native';
 import { Box } from '@/components/ui/box';
 import { VStack } from '@/components/ui/vstack';
@@ -10,17 +10,52 @@ import { Input, InputField, InputSlot } from '@/components/ui/input';
 import { ArrowLeft, ArrowRight, Mail, Info } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { API_ENDPOINTS } from '@/constants/Config';
+import { Alert } from 'react-native';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleBack = () => {
     router.back();
   };
 
-  const handleSendCode = () => {
-    router.push('/(auth)/otp');
+  const handleSendCode = async () => {
+    if (!email) {
+      Alert.alert("Error", "Please enter your email address");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(API_ENDPOINTS.FORGOT_PASSWORD, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to send reset code");
+      }
+
+      // Success - Navigate to OTP page
+      router.push({
+        pathname: '/(auth)/otp',
+        params: { email, purpose: 'reset' }
+      });
+
+    } catch (error: any) {
+      Alert.alert("Error", error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -98,9 +133,12 @@ export default function ForgotPasswordScreen() {
               <Button 
                 className="w-full h-16 bg-[#EF4444] rounded-2xl active:bg-red-600 shadow-xl shadow-red-500/30"
                 onPress={handleSendCode}
+                isDisabled={loading}
               >
                 <HStack space="md" className="items-center justify-center">
-                  <ButtonText className="text-white text-lg font-bold">Send Reset Code</ButtonText>
+                  <ButtonText className="text-white text-lg font-bold">
+                    {loading ? "Sending..." : "Send Reset Code"}
+                  </ButtonText>
                   <ArrowRight size={22} color="white" />
                 </HStack>
               </Button>

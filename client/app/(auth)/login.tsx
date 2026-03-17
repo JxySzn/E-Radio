@@ -21,14 +21,53 @@ import {
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, useRouter } from 'expo-router';
+import { API_ENDPOINTS } from '@/constants/Config';
+import { Alert } from 'react-native';
 
 export default function LoginScreen() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(true);
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
+  };
+
+  const handleLogin = async () => {
+    if (!email || !password) {
+      Alert.alert("Error", "Please fill in all fields");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(API_ENDPOINTS.LOGIN, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Invalid credentials");
+      }
+
+      // Success - Navigate to main app
+      // In a real app, we would save the token to secure storage here
+      router.replace('/(screens)/now-playing');
+
+    } catch (error: any) {
+      Alert.alert("Login Failed", error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -99,7 +138,10 @@ export default function LoginScreen() {
                 </InputSlot>
                 <InputField 
                   placeholder="alex@example.com" 
+                  value={email}
+                  onChangeText={setEmail}
                   keyboardType="email-address"
+                  autoCapitalize="none"
                   className="text-white placeholder:text-typography-600"
                 />
               </Input>
@@ -121,7 +163,10 @@ export default function LoginScreen() {
                 </InputSlot>
                 <InputField 
                   placeholder="••••••••••••" 
+                  value={password}
+                  onChangeText={setPassword}
                   secureTextEntry={!showPassword}
+                  autoCapitalize="none"
                   className="text-white placeholder:text-typography-600"
                 />
                 <InputSlot className="pr-4" onPress={togglePasswordVisibility}>
@@ -150,10 +195,13 @@ export default function LoginScreen() {
           {/* Sign In Button */}
           <Button 
             className="w-full h-16 bg-[#EF4444] rounded-2xl active:bg-red-600 shadow-xl shadow-red-500/30"
-            onPress={() => {}}
+            onPress={handleLogin}
+            isDisabled={loading}
           >
             <HStack space="md" className="items-center justify-center">
-              <ButtonText className="text-white text-lg font-bold">Sign In</ButtonText>
+              <ButtonText className="text-white text-lg font-bold">
+                {loading ? "Signing in..." : "Sign In"}
+              </ButtonText>
               <ArrowRight size={22} color="white" />
             </HStack>
           </Button>

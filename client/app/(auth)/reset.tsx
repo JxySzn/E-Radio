@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { ScrollView, TouchableOpacity } from 'react-native';
 import { Box } from '@/components/ui/box';
 import { VStack } from '@/components/ui/vstack';
@@ -9,23 +9,61 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { Input, InputField, InputSlot } from '@/components/ui/input';
 import { ArrowLeft, Lock, Eye, EyeOff } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/ui/icon';
+import { API_ENDPOINTS } from '@/constants/Config';
+import { Alert } from 'react-native';
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
+  const { email, code } = useLocalSearchParams<{ email: string, code: string }>();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleBack = () => {
     router.back();
   };
 
-  const handleReset = () => {
-    // Logic for reset password
-    router.push('/(auth)/login');
+  const handleReset = async () => {
+    if (password !== confirmPassword) {
+      Alert.alert("Error", "Passwords do not match");
+      return;
+    }
+
+    if (password.length < 8) {
+      Alert.alert("Error", "Password must be at least 8 characters");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(API_ENDPOINTS.RESET_PASSWORD, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, code, newPassword: password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to reset password");
+      }
+
+      Alert.alert("Success", "Password reset successfully!", [
+        { text: "Log In", onPress: () => router.replace('/(auth)/login') }
+      ]);
+
+    } catch (error: any) {
+      Alert.alert("Error", error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -116,9 +154,11 @@ export default function ResetPasswordScreen() {
               <Button 
                 className="w-full h-16 bg-[#EF4444] rounded-2xl active:bg-red-600 shadow-xl shadow-red-500/30"
                 onPress={handleReset}
-                isDisabled={!password || password !== confirmPassword}
+                isDisabled={loading || !password || password !== confirmPassword}
               >
-                <ButtonText className="text-white text-lg font-bold">Reset Password</ButtonText>
+                <ButtonText className="text-white text-lg font-bold">
+                  {loading ? "Resetting..." : "Reset Password"}
+                </ButtonText>
               </Button>
 
               {/* Step Footer */}
