@@ -1,7 +1,10 @@
 {
   "tasks": {
-    "dev": "deno run -A --watch --env server/main.ts"
+    "dev:server": "deno run -A --watch --env server/main.ts",
+    "dev:client": "cd client && bun expo start",
+    "dev": "deno task dev:server & deno task dev:client"
   },
+  "exclude": ["client/"],
   "imports": {
     "@std/assert": "jsr:@std/assert@1",
     "hono": "jsr:@hono/hono@^4",
