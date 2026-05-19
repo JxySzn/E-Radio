@@ -1,6 +1,6 @@
 import { sign, verify } from "hono/jwt";
 
-const JWT_SECRET = Deno.env.get("JWT_SECRET") || "super-secret-key-change-me";
+const JWT_SECRET = process.env.JWT_SECRET || "super-secret-key-change-me";
 
 export const generateToken = async (userId: string) => {
   const payload = {
