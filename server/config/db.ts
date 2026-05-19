@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
 
-const MONGO_URI = Deno.env.get("MONGO_URI");
+const MONGO_URI = process.env.MONGO_URI;
 
 if (!MONGO_URI) {
   console.error("❌ Error: MONGO_URI is not defined in the environment.");
-  Deno.exit(1);
+  process.exit(1);
 }
 
 export const connectDB = async () => {
@@ -14,6 +14,6 @@ export const connectDB = async () => {
   } catch (err) {
     const error = err as Error;
     console.error(`❌ Error connecting to MongoDB: ${error.message}`);
-    Deno.exit(1);
+    process.exit(1);
   }
 };
